@@ -33,7 +33,9 @@
 ├── raw/                       # 不可变源材料
 └── tools/
     ├── decay.mjs              # 生命周期脚本（摘要 / 归档 / 恢复 / 锚点）
-    └── lint.mjs               # 自检：头信息、trust、summary、索引完整性
+    ├── lint.mjs               # 自检：头信息、trust、summary、索引完整性
+    ├── recall.mjs             # 主动召回：按关键词在 anchors + index 里找，留命中日志
+    └── review.mjs             # 复习清单：按 salience + 时间列出该回看的页
 ```
 
 分层与阈值、`status` 五态、归档四字段、审计格式，写在 [`docs/spec-v1.1.md`](docs/spec-v1.1.md)。
@@ -63,7 +65,7 @@ chmod +x install.sh
 node ~/.memory/tools/decay.mjs --lifecycle --dry-run
 ```
 
-`install.sh` 只做三件事：建目录、拷六个模板、拷 `tools/decay.mjs`。不装依赖、不联网、不改系统。
+`install.sh` 只做三件事：建目录、拷六个模板、拷 `tools/` 下四个脚本（decay / lint / recall / review）。不装依赖、不联网、不改系统。
 
 ### 手动安装（任何平台，或脚本跑不起来时）
 
@@ -74,7 +76,7 @@ identity  user  sea  skills  decisions  projects/active  projects/archive
 concepts  archive  raw  tools
 ```
 
-把 `template/` 里的六个文件拷到库根：`SOUL.md` `MEMORY.md` `index.md` `log.md` `anchors.md` `BOOTSTRAP.md`，再拷 `tools/decay.mjs`。
+把 `template/` 里的六个文件拷到库根：`SOUL.md` `MEMORY.md` `index.md` `log.md` `anchors.md` `BOOTSTRAP.md`，再拷 `tools/` 下四个脚本（decay / lint / recall / review）。
 
 两个硬要求：**UTF-8 无 BOM**、**LF 换行**。用 Windows 记事本另存容易带 BOM，用 `file` 或 `xxd` 确认一下前三个字节不是 `EF BB BF`。
 
@@ -120,9 +122,18 @@ node tools\decay.mjs --restore <原路径>    # 传原路径（不是 archive/ �
 node tools\decay.mjs --today=2028-01-01    # 模拟日期（验收用）
 node tools\lint.mjs                         # 自检：frontmatter / trust / summary / index 完整性
 node tools\lint.mjs --root <目录> --json    # 检查别的库，机器可读输出
+node tools\recall.mjs 关键词 [--limit 5]    # 主动召回：锚点 + 索引打分，命中记进 <库>/status/recall-log.jsonl
+node tools\review.mjs                       # 复习清单：热 21 / 温 60 / 冷 90 天，写 <库>/status/review-log.jsonl
 ```
 
 `--apply` 会走 git 自动提交；`--dry-run` 保证零写入（验收要求 `git status` 为空）。
+
+## 节奏（这套东西怎么用）
+
+- **每次改库**走落页六步：`lint` 通过 → `decay.mjs --anchors` 重建锚点 → 自己按页里的命令跑一遍 → 另一个模型独立复核 → commit → 推送（失败要留补推记录）。
+- **想不起来时先查**：`recall.mjs` 搜锚点与索引。查到只是入口——点进页里读完再开口；查不到就说「库里没找到」，别滑成「没这回事」；它只查库，不查本次会话。
+- **每周复习一次**：`review.mjs` 列到期页，挑 3–5 页真读（准就 touch、不准就改、过时就降级），顺手写「这周做对了什么」和未来三天的预判。
+- **收尾**：把今天的事写成 sea 节点或 log 的 digest；写页时想「以后的我怎么用这页」，不是「向用户汇报」。
 
 ## 怎么证明它真的能用
 

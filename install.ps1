@@ -24,6 +24,9 @@ $copy = @{
   "template\log.md"       = "log.md"
   "template\anchors.md"   = "anchors.md"
   "tools\decay.mjs"       = "tools\decay.mjs"
+  "tools\lint.mjs"        = "tools\lint.mjs"
+  "tools\recall.mjs"      = "tools\recall.mjs"
+  "tools\review.mjs"      = "tools\review.mjs"
 }
 
 foreach ($k in $copy.Keys) {

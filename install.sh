@@ -22,8 +22,10 @@ for f in SOUL.md MEMORY.md index.md log.md anchors.md BOOTSTRAP.md; do
   echo "  写入 $f"
 done
 
-cp "$SRC/tools/decay.mjs" "$TARGET/tools/decay.mjs"
-echo "  写入 tools/decay.mjs"
+for t in decay lint recall review; do
+  cp "$SRC/tools/$t.mjs" "$TARGET/tools/$t.mjs"
+  echo "  写入 tools/$t.mjs"
+done
 
 cat <<EOF
 
